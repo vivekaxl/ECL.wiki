@@ -45,3 +45,35 @@ Note: The index in ECL starts from 1 rather than 0. CAREFUL folks!
 ```
 OUTPUT(originalData, {id, a, b});
 ```
+
+
+##Generate 2D Matrix
+```
+typeA := RECORD
+		UNSIGNED rowNumber;
+		UNSIGNED columnNumber;
+		UNSIGNED valueNumber;
+END;
+
+typeA transA(typeA L, UNSIGNED c) := TRANSFORM
+		SELF.rowNumber := c;
+		SELF := L;
+END;
+
+typeA transB(typeA L, UNSIGNED c) := TRANSFORM
+		SELF.columnNumber := c;
+		SELF.valueNumber := RANDOM();
+		SELF := L;
+END;
+
+UNSIGNED M := 10;
+UNSIGNED N := 10;
+
+row_table := DISTRIBUTE(NORMALIZE(DATASET([{0,0,0}], typeA), M, transA(LEFT, COUNTER)), rowNumber);
+OUTPUT(row_table, NAMED('rows'));
+
+gen_table := NORMALIZE(row_table, N, transB(LEFT, COUNTER));
+
+OUTPUT(gen_table, NAMED('gen_table'));
+
+```
